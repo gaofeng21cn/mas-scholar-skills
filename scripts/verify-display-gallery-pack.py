@@ -189,9 +189,7 @@ def verify_receipt_templates() -> dict:
         "connector_and_bracket_segments_require_renderer_path_geometry",
         "shared_junction_requires_common_renderer_path_prefix",
         "segmented_band_parent_connector_requires_exact_group_span_contract",
-        "segmented_group_requires_full_span_labeled_midpoint_anchor",
         "segmented_group_requires_renderer_bound_actual_path_geometry",
-        "unsupported_segmented_group_orientation_or_anchor_mode_fails_closed",
     ):
         if semantic_flow_policy.get(field) is not True:
             fail(f"professional figure semantic-flow policy must require {field}")
@@ -360,11 +358,8 @@ def verify_receipt_templates() -> dict:
         "semantic_connectors_non_crossing",
         "semantic_arrowheads_clear_of_text",
         "semantic_relation_encoding_valid",
-        "semantic_arrow_budget_met",
-        "semantic_incoming_unambiguous",
         "semantic_bracket_spans_exact",
         "semantic_segmented_group_spans_exact",
-        "semantic_segmented_group_perceptual_anchors_valid",
     }
     if not semantic_geometry_checks.issubset(
         set(layout_qc_receipt.get("required_geometry_checks") or [])

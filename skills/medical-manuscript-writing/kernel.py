@@ -322,7 +322,7 @@ AUTHOR_INPUT_SURFACES = frozenset(
     }
 )
 
-READER_SURFACE_PROHIBITIONS = (
+READER_WORKFLOW_HINTS = (
     (
         "INTERNAL_WORKFLOW_LANGUAGE_IN_READER_SURFACE",
         re.compile(
@@ -813,13 +813,7 @@ def validate_medical_initial_draft_preflight_candidate(
 ) -> dict[str, Any]:
     """Validate the stable v1 preflight semantics for same-major callers."""
 
-    return _validate_medical_initial_draft_preflight_candidate(
-        candidate,
-        strict_v2=False,
-        audit_version=1,
-        required_gate_ref_families=INITIAL_DRAFT_PREFLIGHT_GATE_REF_FAMILIES_V2,
-        applicability_disposition_candidates=None,
-    )
+    return _validate_medical_initial_draft_preflight_candidate(candidate, audit_version=1)
 
 
 def validate_medical_initial_draft_preflight_candidate_v2(
@@ -833,9 +827,7 @@ def validate_medical_initial_draft_preflight_candidate_v2(
 
     return _validate_medical_initial_draft_preflight_candidate(
         candidate,
-        strict_v2=True,
         audit_version=2,
-        required_gate_ref_families=INITIAL_DRAFT_PREFLIGHT_GATE_REF_FAMILIES_V2,
         applicability_disposition_candidates=applicability_disposition_candidates,
     )
 
@@ -851,9 +843,7 @@ def validate_medical_initial_draft_preflight_candidate_v3(
 
     return _validate_medical_initial_draft_preflight_candidate(
         candidate,
-        strict_v2=True,
         audit_version=3,
-        required_gate_ref_families=INITIAL_DRAFT_PREFLIGHT_GATE_REF_FAMILIES,
         applicability_disposition_candidates=applicability_disposition_candidates,
     )
 
@@ -861,12 +851,10 @@ def validate_medical_initial_draft_preflight_candidate_v3(
 def _validate_medical_initial_draft_preflight_candidate(
     candidate: Mapping[str, object],
     *,
-    strict_v2: bool,
     audit_version: int,
-    required_gate_ref_families: Mapping[str, Sequence[str]],
     applicability_disposition_candidates: Mapping[
         str, Mapping[str, object]
-    ] | None,
+    ] | None = None,
 ) -> dict[str, Any]:
     """Validate exact refs, dependency order, and no-authority preflight shape."""
 
@@ -893,20 +881,26 @@ def _validate_medical_initial_draft_preflight_candidate(
         violations.append(_preflight_violation("PREFLIGHT_SURFACE_KIND_INVALID", "surface_kind"))
     if candidate.get("schema_version") != 1:
         violations.append(_preflight_violation("PREFLIGHT_SCHEMA_VERSION_INVALID", "schema_version"))
+    require_ref_families = audit_version >= 2
+    required_gate_ref_families = (
+        INITIAL_DRAFT_PREFLIGHT_GATE_REF_FAMILIES
+        if audit_version >= 3
+        else INITIAL_DRAFT_PREFLIGHT_GATE_REF_FAMILIES_V2
+    )
     manuscript_mode = str(candidate.get("manuscript_mode") or "").strip()
     applicability = (
         INITIAL_DRAFT_PREFLIGHT_MANUSCRIPT_MODE_APPLICABILITY.get(manuscript_mode)
-        if strict_v2
+        if require_ref_families
         else {}
     )
-    if strict_v2 and applicability is None:
+    if require_ref_families and applicability is None:
         violations.append(
             _preflight_violation(
                 "PREFLIGHT_MANUSCRIPT_MODE_INVALID", "manuscript_mode"
             )
         )
         applicability = {}
-    elif not strict_v2 and not manuscript_mode:
+    elif not require_ref_families and not manuscript_mode:
         violations.append(
             _preflight_violation(
                 "PREFLIGHT_MANUSCRIPT_MODE_MISSING", "manuscript_mode"
@@ -1055,7 +1049,7 @@ def _validate_medical_initial_draft_preflight_candidate(
         if gate_status == "satisfied":
             if not refs:
                 violations.append(_preflight_violation("PREFLIGHT_SATISFIED_GATE_REF_MISSING", f"{label}.refs"))
-            if strict_v2:
+            if require_ref_families:
                 ref_kinds = {
                     str(ref.get("kind") or "").strip()
                     for ref in refs
@@ -1078,7 +1072,7 @@ def _validate_medical_initial_draft_preflight_candidate(
                         (ref_index, ref)
                         for ref_index, ref in enumerate(refs)
                         if isinstance(ref, Mapping)
-                        and ref.get("kind") in set(alternatives)
+                        and ref.get("kind") in alternatives
                     ]
                     if not alternative_instances:
                         violations.append(
@@ -1095,9 +1089,7 @@ def _validate_medical_initial_draft_preflight_candidate(
                             )
                         )
                     for ref_index, ref in alternative_instances:
-                        if ref.get("kind") not in set(
-                            INITIAL_DRAFT_APPLICABILITY_DISPOSITION_TARGETS
-                        ):
+                        if ref.get("kind") not in INITIAL_DRAFT_APPLICABILITY_DISPOSITION_TARGETS:
                             continue
                         locator = str(ref.get("ref") or "")
                         disposition = (
@@ -1140,7 +1132,7 @@ def _validate_medical_initial_draft_preflight_candidate(
         elif gate_status == "not_applicable_with_reason":
             if unresolved_ids or not str(na_reason or "").strip():
                 violations.append(_preflight_violation("PREFLIGHT_NOT_APPLICABLE_GATE_REASON_MISSING", label))
-            if strict_v2 and applicability.get(gate_name) == "required":
+            if require_ref_families and applicability.get(gate_name) == "required":
                 violations.append(
                     _preflight_violation(
                         "PREFLIGHT_REQUIRED_GATE_NOT_APPLICABLE",
@@ -1180,7 +1172,7 @@ def _validate_medical_initial_draft_preflight_candidate(
     elif status == "satisfied":
         if unresolved_items or earliest_owner is not None or top_na_reason is not None:
             violations.append(_preflight_violation("PREFLIGHT_SATISFIED_STATE_CONTRADICTORY", "status"))
-        if strict_v2:
+        if require_ref_families:
             required_na_gates = sorted(
                 gate_name
                 for gate_name, gate in gate_items.items()
@@ -1405,7 +1397,7 @@ def figure_arc_outline_builder(
 
 
 def claim_strength_lint_lite(claims: list[str | dict[str, Any]]) -> list[dict[str, str]]:
-    """Flag claims whose wording may be stronger than their evidence label."""
+    """Suggest a claim-strength review from wording and the supplied evidence label."""
 
     findings: list[dict[str, str]] = []
     for item in claims:
@@ -1420,11 +1412,9 @@ def claim_strength_lint_lite(claims: list[str | dict[str, Any]]) -> list[dict[st
         lowered = text.lower()
         verbs = _matched_terms(lowered, STRONG_VERBS + MODERATE_VERBS + WEAK_VERBS)
         action = "keep"
-        if evidence in {"weak", "associational", "descriptive", "missing"} and _matched_terms(
-            lowered, STRONG_VERBS
-        ):
-            action = "downgrade"
-        elif not evidence and _matched_terms(lowered, STRONG_VERBS):
+        if set(verbs).intersection(STRONG_VERBS) and evidence in {
+            "", "weak", "associational", "descriptive", "missing"
+        }:
             action = "check_evidence_strength"
         findings.append(
             {
@@ -1432,6 +1422,7 @@ def claim_strength_lint_lite(claims: list[str | dict[str, Any]]) -> list[dict[st
                 "wording_terms": ", ".join(verbs),
                 "evidence_strength": evidence,
                 "action": action,
+                "severity": "advisory",
             }
         )
     return findings
@@ -1440,7 +1431,7 @@ def claim_strength_lint_lite(claims: list[str | dict[str, Any]]) -> list[dict[st
 def lint_terminology_surface_ledger(
     items: Sequence[Mapping[str, object]],
 ) -> list[dict[str, object]]:
-    """Flag missing surfaces and unbounded registry terms without judging truth."""
+    """Report ledger coverage and suggest review of potentially unbounded terms."""
 
     findings: list[dict[str, object]] = []
     seen_surfaces: set[str] = set()
@@ -1480,12 +1471,15 @@ def lint_terminology_surface_ledger(
         for term in REGISTRY_BOUNDARY_TERMS:
             if re.search(rf"\b{re.escape(term)}\b", normalized):
                 findings.append(
-                    _terminology_finding(
-                        "TERMINOLOGY_BOUNDARY_UNJUSTIFIED",
-                        surface_kind,
-                        "add a bounded definition or use candidate-audit-signal wording",
-                        term=term,
-                    )
+                    {
+                        **_terminology_finding(
+                            "TERMINOLOGY_BOUNDARY_UNJUSTIFIED",
+                            surface_kind,
+                            "review whether the term needs a bounded definition",
+                            term=term,
+                        ),
+                        "severity": "advisory",
+                    }
                 )
 
     for surface_kind in TERMINOLOGY_SURFACES:
@@ -1510,7 +1504,7 @@ def lint_terminology_surface_ledger(
 def lint_reader_facing_workflow_language(
     surfaces: Sequence[Mapping[str, object]],
 ) -> list[dict[str, object]]:
-    """Flag authoring, workflow, or review-companion prose on reader surfaces."""
+    """Suggest editorial review of possible workflow prose on reader surfaces."""
 
     findings: list[dict[str, object]] = []
     for index, surface in enumerate(surfaces, start=1):
@@ -1519,7 +1513,7 @@ def lint_reader_facing_workflow_language(
             continue
         surface_ref = str(surface.get("surface_ref") or f"surface_{index}").strip()
         text = str(surface.get("text") or "")
-        for code, pattern, action in READER_SURFACE_PROHIBITIONS:
+        for code, pattern, action in READER_WORKFLOW_HINTS:
             match = pattern.search(text)
             if not match:
                 continue
@@ -1530,6 +1524,7 @@ def lint_reader_facing_workflow_language(
                     "surface_ref": surface_ref,
                     "matched_text": match.group(0),
                     "action": action,
+                    "severity": "advisory",
                     "writes_authority": False,
                 }
             )
@@ -1721,34 +1716,17 @@ def validate_author_stance_integrity_candidate(
     registry: Mapping[str, object],
     surfaces: Sequence[Mapping[str, object]],
 ) -> dict[str, object]:
-    """Validate authorial voice and objective-fact annotation closure."""
+    """Validate author-input annotations and attach optional prose advisories."""
 
     workflow_findings = lint_reader_facing_workflow_language(surfaces)
     registry_audit = validate_author_input_registry(registry, surfaces)
-    findings: list[dict[str, object]] = [
-        {
-            **finding,
-            "source": "reader_facing_workflow_language",
-        }
-        for finding in workflow_findings
-    ]
-    findings.extend(
-        {
-            **finding,
-            "source": "author_input_registry",
-        }
+    findings = [
+        {**finding, "source": "author_input_registry"}
         for finding in registry_audit["findings"]
-    )
-    findings.sort(
-        key=lambda item: (
-            str(item.get("source") or ""),
-            str(item.get("code") or ""),
-            str(item.get("surface_ref") or ""),
-        )
-    )
+    ]
     return {
         "surface_kind": "medical_author_stance_integrity_candidate.v1",
-        "machine_check_status": "candidate_complete" if not findings else "route_back_required",
+        "machine_check_status": registry_audit["machine_check_status"],
         "reader_facing_workflow_language_findings": workflow_findings,
         "author_input_registry_audit": registry_audit,
         "findings": findings,

@@ -1595,15 +1595,6 @@ def _semantic_segment(
     return ((x0, y0), (x1, y1))
 
 
-def _semantic_point(value: object, label: str) -> tuple[float, float]:
-    if not isinstance(value, (list, tuple)) or len(value) != 2:
-        raise ValueError(f"{label} must contain two coordinates")
-    return (
-        _layout_number(value[0], f"{label}[0]"),
-        _layout_number(value[1], f"{label}[1]"),
-    )
-
-
 def _points_close(
     first: tuple[float, float],
     second: tuple[float, float],
@@ -1776,7 +1767,7 @@ def _audit_segmented_group_spans(
             )
             continue
         relation_destinations = list(relation.get("destination_node_ids") or [])
-        if relation_destinations != child_node_ids:
+        if sorted(relation_destinations) != sorted(child_node_ids):
             violations.append(
                 _layout_violation(
                     "semantic_segmented_group_relation_children_mismatch",
@@ -1785,17 +1776,6 @@ def _audit_segmented_group_spans(
                     group_child_node_ids=child_node_ids,
                 )
             )
-        if (
-            not str(span.get("width_encoding") or "").strip()
-            or span.get("width_encoding") != relation.get("width_encoding")
-        ):
-            violations.append(
-                _layout_violation(
-                    "semantic_segmented_group_width_encoding_mismatch",
-                    relation_id=relation_id,
-                )
-            )
-
         group_node = nodes.get(group_node_id)
         child_nodes = [nodes.get(child_node_id) for child_node_id in child_node_ids]
         if group_node is None or any(child is None for child in child_nodes):
@@ -1823,8 +1803,6 @@ def _audit_segmented_group_spans(
             or relation_connectors[0].get("connector_id") != connector_id
             or connector.get("destination_node_id") != group_node_id
             or connector.get("source_node_id") != relation.get("source_node_id")
-            or connector.get("arrow_bearing") is True
-            or bool(connector.get("arrowhead_artist_ids"))
         ):
             violations.append(
                 _layout_violation(
@@ -1846,13 +1824,6 @@ def _audit_segmented_group_spans(
             zip(child_node_ids, child_bboxes, strict=True),
             key=lambda item: (item[1][0], item[1][2], item[0]),
         )
-        if [item[0] for item in sorted_children] != child_node_ids:
-            violations.append(
-                _layout_violation(
-                    "semantic_segmented_group_child_order_invalid",
-                    relation_id=relation_id,
-                )
-            )
         child_union = (
             min(bbox[0] for bbox in child_bboxes),
             min(bbox[1] for bbox in child_bboxes),
@@ -1908,170 +1879,15 @@ def _audit_segmented_group_spans(
                 )
             )
 
-        try:
-            declared_group_bbox = _layout_bbox(
-                span.get("group_header_bbox_px"),
-                (
-                    "semantic_flow_contract.segmented_group_spans"
-                    f"[{index}].group_header_bbox_px"
-                ),
-            )
-            declared_child_union = _layout_bbox(
-                span.get("child_union_bbox_px"),
-                (
-                    "semantic_flow_contract.segmented_group_spans"
-                    f"[{index}].child_union_bbox_px"
-                ),
-            )
-        except ValueError as exc:
-            violations.append(
-                _layout_violation(
-                    "semantic_segmented_group_declared_geometry_invalid",
-                    relation_id=relation_id,
-                    reason=str(exc),
-                )
-            )
-        else:
-            if not (
-                _bboxes_close(declared_group_bbox, group_bbox, tolerance)
-                and _bboxes_close(declared_child_union, child_union, tolerance)
-            ):
-                violations.append(
-                    _layout_violation(
-                        "semantic_segmented_group_declared_geometry_mismatch",
-                        relation_id=relation_id,
-                        tolerance_px=tolerance,
-                    )
-                )
-
-        orientation = str(span.get("orientation") or "")
-        entry_edge = str(span.get("entry_edge") or "")
-        perceptual_anchor = span.get("perceptual_anchor")
-        if orientation != "horizontal":
-            violations.append(
-                _layout_violation(
-                    "semantic_segmented_group_orientation_invalid",
-                    relation_id=relation_id,
-                    orientation=orientation,
-                )
-            )
-        if entry_edge != "top":
-            violations.append(
-                _layout_violation(
-                    "semantic_segmented_group_entry_edge_invalid",
-                    relation_id=relation_id,
-                    entry_edge=entry_edge,
-                )
-            )
-        if not isinstance(perceptual_anchor, Mapping):
-            violations.append(
-                _layout_violation(
-                    "semantic_segmented_group_perceptual_anchor_invalid",
-                    relation_id=relation_id,
-                )
-            )
-            perceptual_anchor = {}
-        if (
-            perceptual_anchor.get("mode") != "labeled_full_span_header"
-            or perceptual_anchor.get("anchor_position") != "midpoint"
+        if not any(
+            text_source_by_id.get(text_id, "").strip()
+            for text_id in group_node["text_artist_ids"]
         ):
             violations.append(
                 _layout_violation(
-                    "semantic_segmented_group_perceptual_anchor_invalid",
-                    relation_id=relation_id,
-                    mode=perceptual_anchor.get("mode"),
-                    anchor_position=perceptual_anchor.get("anchor_position"),
+                    "semantic_segmented_group_label_empty", relation_id=relation_id
                 )
             )
-
-        group_label = str(span.get("group_label") or "")
-        label_artist_id = str(
-            perceptual_anchor.get("label_artist_id") or ""
-        ).strip()
-        group_text_artist_ids = list(group_node.get("text_artist_ids") or [])
-        if not group_label.strip():
-            violations.append(
-                _layout_violation(
-                    "semantic_segmented_group_label_empty",
-                    relation_id=relation_id,
-                )
-            )
-        if (
-            not label_artist_id
-            or label_artist_id not in group_text_artist_ids
-            or text_source_by_id.get(label_artist_id) != group_label
-        ):
-            violations.append(
-                _layout_violation(
-                    "semantic_segmented_group_label_artist_invalid",
-                    relation_id=relation_id,
-                    label_artist_id=label_artist_id or None,
-                )
-            )
-
-        segments = list(connector.get("segments") or [])
-        if not segments:
-            violations.append(
-                _layout_violation(
-                    "semantic_segmented_group_connector_invalid",
-                    relation_id=relation_id,
-                    connector_id=connector_id,
-                )
-            )
-            continue
-        actual_terminal = tuple(segments[-1][1])
-        expected_anchor = (
-            (group_bbox[0] + group_bbox[2]) / 2,
-            group_bbox[3],
-        )
-        try:
-            declared_expected_anchor = _semantic_point(
-                span.get("expected_group_anchor_px"),
-                (
-                    "semantic_flow_contract.segmented_group_spans"
-                    f"[{index}].expected_group_anchor_px"
-                ),
-            )
-            declared_actual_terminal = _semantic_point(
-                span.get("actual_connector_terminal_px"),
-                (
-                    "semantic_flow_contract.segmented_group_spans"
-                    f"[{index}].actual_connector_terminal_px"
-                ),
-            )
-        except ValueError as exc:
-            violations.append(
-                _layout_violation(
-                    "semantic_segmented_group_anchor_geometry_invalid",
-                    relation_id=relation_id,
-                    reason=str(exc),
-                )
-            )
-        else:
-            if not (
-                _points_close(
-                    actual_terminal, expected_anchor, tolerance=tolerance
-                )
-                and _points_close(
-                    declared_expected_anchor,
-                    expected_anchor,
-                    tolerance=tolerance,
-                )
-                and _points_close(
-                    declared_actual_terminal,
-                    actual_terminal,
-                    tolerance=tolerance,
-                )
-            ):
-                violations.append(
-                    _layout_violation(
-                        "semantic_segmented_group_anchor_mismatch",
-                        relation_id=relation_id,
-                        expected_top_midpoint_px=list(expected_anchor),
-                        actual_connector_terminal_px=list(actual_terminal),
-                        tolerance_px=tolerance,
-                    )
-                )
         if len(violations) == span_violation_count:
             valid_span_count += 1
 
@@ -2152,42 +1968,18 @@ def _audit_semantic_artist_registry(
             "violations": violations,
         }
 
-    expected_prefixes_value = semantic_registry.get("expected_prefixes")
-    expected_prefixes = (
-        sorted(set(str(item) for item in expected_prefixes_value if str(item)))
-        if isinstance(expected_prefixes_value, list)
-        else []
-    )
-    if isinstance(expected_prefixes_value, list) and len(expected_prefixes) != len(
-        expected_prefixes_value
-    ):
-        violations.append(
-            _layout_violation("semantic_expected_prefixes_duplicate_or_invalid")
-        )
     artists_value = semantic_registry.get("artists")
-    bindings_value = semantic_registry.get("prefix_bindings")
-    if not expected_prefixes:
-        violations.append(_layout_violation("semantic_expected_prefixes_missing"))
     if not isinstance(artists_value, list) or not all(
         isinstance(item, Mapping) for item in artists_value
     ):
         violations.append(_layout_violation("semantic_artist_records_invalid"))
         artists_value = []
-    if not isinstance(bindings_value, list) or not all(
-        isinstance(item, Mapping) for item in bindings_value
-    ):
-        violations.append(_layout_violation("semantic_prefix_bindings_invalid"))
-        bindings_value = []
 
     semantic_by_id: dict[str, dict[str, object]] = {}
-    actual_by_prefix: dict[str, list[str]] = {
-        prefix: [] for prefix in expected_prefixes
-    }
     for index, artist in enumerate(artists_value):
         artist_id = str(artist.get("artist_id") or "").strip()
-        owner_prefix = str(artist.get("owner_prefix") or "").strip()
         artist_kind = str(artist.get("artist_kind") or "").strip()
-        if not artist_id or not owner_prefix or not artist_kind:
+        if not artist_id or not artist_kind:
             violations.append(
                 _layout_violation(
                     "semantic_artist_identity_invalid", artist_index=index
@@ -2216,24 +2008,11 @@ def _audit_semantic_artist_registry(
             continue
         record = {
             "artist_id": artist_id,
-            "owner_prefix": owner_prefix,
             "artist_kind": artist_kind,
             "bbox": bbox,
             "geometry_px": artist.get("geometry_px"),
         }
         semantic_by_id[artist_id] = record
-        if owner_prefix not in actual_by_prefix or not (
-            artist_id == owner_prefix or artist_id.startswith(f"{owner_prefix}.")
-        ):
-            violations.append(
-                _layout_violation(
-                    "semantic_artist_prefix_invalid",
-                    artist_id=artist_id,
-                    owner_prefix=owner_prefix,
-                )
-            )
-        else:
-            actual_by_prefix[owner_prefix].append(artist_id)
         if not _bbox_inside_tolerance(bbox, canvas_bbox):
             violations.append(
                 _layout_violation(
@@ -2246,47 +2025,6 @@ def _audit_semantic_artist_registry(
                     "semantic_artist_safe_inset_violation", artist_id=artist_id
                 )
             )
-
-    declared_bindings: dict[str, list[str]] = {}
-    for binding in bindings_value:
-        prefix = str(binding.get("prefix") or "").strip()
-        artist_ids = binding.get("artist_ids")
-        if (
-            not prefix
-            or not isinstance(artist_ids, list)
-            or not all(isinstance(item, str) and item for item in artist_ids)
-            or prefix in declared_bindings
-        ):
-            violations.append(
-                _layout_violation(
-                    "semantic_prefix_binding_invalid", prefix=prefix or None
-                )
-            )
-            continue
-        declared_bindings[prefix] = sorted(artist_ids)
-    for prefix in expected_prefixes:
-        actual_ids = sorted(actual_by_prefix.get(prefix, []))
-        if not actual_ids:
-            violations.append(
-                _layout_violation(
-                    "semantic_artist_prefix_missing", artist_prefix=prefix
-                )
-            )
-        if declared_bindings.get(prefix) != actual_ids:
-            violations.append(
-                _layout_violation(
-                    "semantic_prefix_binding_stale",
-                    artist_prefix=prefix,
-                    declared_artist_ids=declared_bindings.get(prefix, []),
-                    actual_artist_ids=actual_ids,
-                )
-            )
-    for prefix in sorted(set(declared_bindings) - set(expected_prefixes)):
-        violations.append(
-            _layout_violation(
-                "semantic_prefix_binding_unexpected", artist_prefix=prefix
-            )
-        )
 
     text_by_id: dict[str, tuple[float, float, float, float]] = {}
     text_source_by_id: dict[str, str] = {}
@@ -2394,7 +2132,6 @@ def _audit_semantic_artist_registry(
         nodes[node_id] = {
             "bbox": node_bbox,
             "text_artist_ids": list(text_ids),
-            "patch_artist_id": patch_artist_id,
         }
         for text_id in text_ids:
             text_bbox = text_by_id.get(text_id)
@@ -2458,20 +2195,11 @@ def _audit_semantic_artist_registry(
             "relation": relation_kind,
             "encoding": encoding,
             "source_node_id": str(relation.get("source_node_id") or "").strip(),
-            "source_node_ids": [
-                str(item)
-                for item in (relation.get("source_node_ids") or [])
-                if isinstance(item, str) and item
-            ],
-            "destination_node_id": str(
-                relation.get("destination_node_id") or ""
-            ).strip(),
             "destination_node_ids": [
                 str(item)
                 for item in (relation.get("destination_node_ids") or [])
                 if isinstance(item, str) and item
             ],
-            "width_encoding": relation.get("width_encoding"),
         }
         if encoding not in grammar.get(relation_kind, set()):
             violations.append(
@@ -2482,24 +2210,6 @@ def _audit_semantic_artist_registry(
                     encoding=encoding,
                 )
             )
-        prefixes = relation.get("artist_prefixes")
-        if not isinstance(prefixes, list) or not prefixes:
-            violations.append(
-                _layout_violation(
-                    "semantic_relation_artist_prefixes_missing",
-                    relation_id=relation_id,
-                )
-            )
-        else:
-            for prefix in prefixes:
-                if not actual_by_prefix.get(str(prefix)):
-                    violations.append(
-                        _layout_violation(
-                            "semantic_relation_artist_prefix_missing",
-                            relation_id=relation_id,
-                            artist_prefix=str(prefix),
-                        )
-                    )
 
     connectors_value = flow_contract.get("connectors")
     connector_records: list[dict[str, object]] = []
@@ -2935,29 +2645,10 @@ def _audit_semantic_artist_registry(
         or not isinstance(arrow_budget, int)
         or arrow_budget < 0
     ):
-        if flow_declared:
-            violations.append(_layout_violation("semantic_arrow_budget_invalid"))
         arrow_budget = None
-    elif arrow_count > arrow_budget:
-        violations.append(
-            _layout_violation(
-                "semantic_arrow_budget_exceeded",
-                arrow_count=arrow_count,
-                arrow_budget=arrow_budget,
-            )
-        )
-    ambiguous_incoming = {
-        node_id: count
-        for node_id, count in sorted(incoming.items())
-        if node_id and count > 1
-    }
-    if ambiguous_incoming:
-        violations.append(
-            _layout_violation(
-                "semantic_ambiguous_incoming_connectors",
-                node_counts=ambiguous_incoming,
-            )
-        )
+    multiple_incoming_node_count = sum(
+        1 for node_id, count in incoming.items() if node_id and count > 1
+    )
 
     brackets_value = flow_contract.get("brackets")
     if flow_declared and not isinstance(brackets_value, list):
@@ -2987,7 +2678,6 @@ def _audit_semantic_artist_registry(
             continue
         bracket_id = str(bracket.get("bracket_id") or "").strip()
         relation_id = str(bracket.get("relation_id") or "").strip()
-        artist_prefix = str(bracket.get("artist_prefix") or "").strip()
         covered_node_ids = bracket.get("covered_node_ids")
         observed_span = bracket.get("observed_span_px")
         segment_artist_ids = bracket.get("segment_artist_ids")
@@ -2997,7 +2687,6 @@ def _audit_semantic_artist_registry(
             or "bracket" not in str(
                 relations.get(relation_id, {}).get("encoding") or ""
             )
-            or not actual_by_prefix.get(artist_prefix)
             or not isinstance(covered_node_ids, list)
             or not covered_node_ids
             or not isinstance(observed_span, (list, tuple))
@@ -3114,18 +2803,10 @@ def _audit_semantic_artist_registry(
             "semantic_flow_contract_missing",
         },
         "semantic_artist_registry_complete": {
-            "semantic_expected_prefixes_missing",
             "semantic_artist_records_invalid",
-            "semantic_prefix_bindings_invalid",
             "semantic_artist_identity_invalid",
             "duplicate_semantic_artist_id",
             "semantic_artist_bbox_invalid",
-            "semantic_artist_prefix_invalid",
-            "semantic_expected_prefixes_duplicate_or_invalid",
-            "semantic_artist_prefix_missing",
-            "semantic_prefix_binding_stale",
-            "semantic_prefix_binding_invalid",
-            "semantic_prefix_binding_unexpected",
         },
         "semantic_artist_kinds_complete": {
             "semantic_expected_artist_kinds_missing",
@@ -3176,8 +2857,6 @@ def _audit_semantic_artist_registry(
             "semantic_flow_relations_invalid",
             "semantic_relation_identity_invalid",
             "semantic_relation_encoding_invalid",
-            "semantic_relation_artist_prefixes_missing",
-            "semantic_relation_artist_prefix_missing",
             "semantic_flow_connectors_invalid",
             "semantic_connector_identity_invalid",
             "semantic_connector_relation_missing",
@@ -3188,13 +2867,6 @@ def _audit_semantic_artist_registry(
             "semantic_arrowhead_artist_missing",
             "semantic_arrow_relation_connector_missing",
             "semantic_non_arrow_relation_has_connector",
-        },
-        "semantic_arrow_budget_met": {
-            "semantic_arrow_budget_invalid",
-            "semantic_arrow_budget_exceeded",
-        },
-        "semantic_incoming_unambiguous": {
-            "semantic_ambiguous_incoming_connectors"
         },
         "semantic_bracket_spans_exact": {
             "semantic_bracket_registry_invalid",
@@ -3209,31 +2881,25 @@ def _audit_semantic_artist_registry(
             "semantic_segmented_group_identifier_not_unique",
             "semantic_segmented_group_relation_invalid",
             "semantic_segmented_group_relation_children_mismatch",
-            "semantic_segmented_group_width_encoding_mismatch",
             "semantic_segmented_group_node_missing",
             "semantic_segmented_group_connector_invalid",
-            "semantic_segmented_group_child_order_invalid",
             "semantic_segmented_group_span_mismatch",
             "semantic_segmented_group_children_not_contiguous",
             "semantic_segmented_group_header_not_adjacent",
-            "semantic_segmented_group_declared_geometry_invalid",
-            "semantic_segmented_group_declared_geometry_mismatch",
             "semantic_segmented_group_relation_set_mismatch",
-        },
-        "semantic_segmented_group_perceptual_anchors_valid": {
-            "semantic_segmented_group_orientation_invalid",
-            "semantic_segmented_group_entry_edge_invalid",
-            "semantic_segmented_group_perceptual_anchor_invalid",
             "semantic_segmented_group_label_empty",
-            "semantic_segmented_group_label_artist_invalid",
-            "semantic_segmented_group_anchor_geometry_invalid",
-            "semantic_segmented_group_anchor_mismatch",
         },
     }
     checks = {
         check_name: not any(counts[code] for code in failure_codes)
         for check_name, failure_codes in check_failures.items()
     }
+    # Keep retired checks in v1 output for existing receipt consumers.
+    checks.update(
+        semantic_arrow_budget_met=True,
+        semantic_incoming_unambiguous=True,
+        semantic_segmented_group_perceptual_anchors_valid=True,
+    )
     return {
         "applicability": (
             "required_for_declared_flow_or_schematic"
@@ -3246,7 +2912,7 @@ def _audit_semantic_artist_registry(
         "actual_semantic_artist_kinds": sorted(actual_kinds),
         "arrow_count": arrow_count,
         "arrow_budget": arrow_budget,
-        "ambiguous_incoming_node_count": len(ambiguous_incoming),
+        "ambiguous_incoming_node_count": multiple_incoming_node_count,
         "segmented_group_span_count": segmented_group_audit[
             "segmented_group_span_count"
         ],

@@ -9,8 +9,8 @@ same-major compatibility with already-produced candidates; new initial drafts
 use the v3 semantic policy. The candidate must reconcile seven structural
 gates: study identity, data freeze, statistical integrity, citation integrity,
 table traceability, display scope, and story contract. The story-contract gate
-also binds `author_stance_integrity_ref`, combining reader-facing
-workflow-language lint with exact `author_input_registry_ref` closure. Pending
+also binds `author_stance_integrity_ref` for exact `author_input_registry_ref`
+closure. Reader-facing workflow-language matches are editorial advisories. Pending
 names, affiliations, ethics identifiers, funding, disclosures, or journal
 metadata remain local `[AUTHOR INPUT: ...]` annotations and never justify
 defensive manuscript prose. Every satisfied gate carries at least one

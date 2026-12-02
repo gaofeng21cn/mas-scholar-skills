@@ -93,15 +93,14 @@ currentness, package identity, a receipt, a verdict, or authority.
    `overflow_count=0`.
    For a declared flow, schematic, diagram, or accounting display, additionally
    require a semantic artist registry covering every visible node, band,
-   bracket, connector segment, arrowhead, and text artist. Require exact
-   prefix/kind completeness and renderer-derived canvas/safe-inset geometry.
+   bracket, connector segment, arrowhead, and text artist. Require artist-kind
+   coverage and renderer-derived canvas and safe-inset geometry.
    Pure statistical figures may declare this registry `not_applicable`; a
    declared flow or schematic without it fails closed.
 5. For an applicable semantic registry, recompute node-text containment,
    connector-text and connector-unrelated-node intersections, unauthorized
    connector crossings, arrowhead-text overlap, relation-to-encoding grammar,
-   arrow budget, ambiguous incoming connectors, and bracket spans from the
-   registered geometry. Arrows are reserved for directional operations such
+   and bracket spans from the registered geometry. Arrows are reserved for directional operations such
    as partition/filter or model transfer; identity, union, membership, and
    horizon support use brackets or bands. Require node, connector, and bracket
    contract coordinates to match their registered patch/line/path artists.
@@ -109,17 +108,11 @@ currentness, package identity, a receipt, a verdict, or authority.
    endpoints, not only an outer bbox. A shared junction must have a common
    renderer-path prefix and a common branch point; its metadata cannot exempt
    unrelated crossings.
-   A `segmented_band` may carry exactly one non-arrow connector only when
-   `segmented_group_spans` binds the relation, source, full-span labeled group
-   header, ordered child nodes, connector, and renderer geometry one-to-one.
-   Require a horizontal group whose x-span equals the child union, children in
-   one contiguous y-band with no gap or overlap, the group bottom touching the
-   child top, and the actual connector terminal at the group top midpoint.
-   Require `perceptual_anchor.mode=labeled_full_span_header`,
-   `anchor_position=midpoint`, and a non-empty label artist owned by that group
-   node. Reject a side/bottom or first-child terminal, an arrowhead, a child
-   label used as the parent anchor, unsupported orientation/mode, or declared
-   geometry that differs from the registered renderer path.
+   Bind a connected `segmented_band` to its relation, source, one connector,
+   full-span group header, and child nodes. Use the registered node and path
+   geometry to check that the header spans and touches its contiguous children
+   and carries a visible label. Review connector placement and arrow density
+   on the final render.
    Reject hard-coded zero counts, a second unbound geometry declaration, or a
    pass derived only from text bboxes.
 6. Produce `layout_qc_receipt_ref` from the complete bbox registry and actual

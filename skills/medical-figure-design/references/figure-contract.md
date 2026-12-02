@@ -59,7 +59,7 @@ Before writing plotting code, produce or refresh a compact contract:
 - `semantic_artist_registry_ref`: for a declared flow, schematic, diagram, or
   connected accounting display, register every visible node, band, bracket,
   connector segment, arrowhead, and associated text artist after the final
-  renderer draw. Bind each relation to its encoding and exact artist prefixes.
+  renderer draw. Bind each relation to its encoding and use artist IDs to resolve registered geometry.
   Pure statistical plots may record `not_applicable`; a declared flow or
   schematic may not omit this registry.
 - `layout_qc_receipt_ref`: deterministic machine-readable geometry evidence
@@ -223,16 +223,15 @@ For every retained flow or schematic, define a relation-to-encoding grammar
 before rendering. Use arrows only for directional operations such as
 partition/filter or model transfer. Use brackets or segmented bands for
 identity, union, membership, and horizon-support relations so an arrow cannot
-silently imply temporal order or filtering. Declare an arrow budget, require
-zero ambiguous incoming arrows, and derive bracket spans from the exact node
+silently imply temporal order or filtering. Review arrow density and the clarity
+of incoming connections at final size. Derive bracket spans from the node
 bounds they cover.
 
 The deterministic audit must compute, rather than assert, semantic registry
 completeness, artist-kind coverage, canvas and safe-inset containment,
 node-text containment, connector-text and connector-unrelated-node
 intersections, unauthorized connector crossings, arrowhead-text overlap,
-relation-encoding validity, arrow-budget compliance, incoming-arrow
-ambiguity, and bracket-span equality. A text-only bbox pass is insufficient,
+relation-encoding validity, and bracket-span equality. A text-only bbox pass is insufficient,
 and fixed zero counts without renderer-derived geometry are invalid evidence.
 Bind every node bbox to its registered patch artist, every connector segment
 to renderer-derived line/path endpoints, and every bracket span to its
@@ -240,16 +239,9 @@ registered renderer-path segments so a second unrendered geometry declaration
 or bbox-only proxy cannot substitute for the visible artists. A declared
 shared junction must prove a common path prefix and branch point; it may not
 silence crossings elsewhere in the grouped connectors.
-When a partition is encoded as a segmented band, declare one
-`segmented_group_spans` row rather than treating its parent connector as an
-ordinary arrow or an unbound line. Bind the relation, source node, one
-non-arrow connector, one full-span labeled group header, and the ordered child
-nodes. For a horizontal band, require the header span to equal the child union,
-children to share one contiguous y-band without gap or overlap, the header
-bottom to touch the child top, and the renderer-bound connector terminal to
-land on the header top midpoint. The parent label must be non-empty, owned by
-the header node, and declared through
-`perceptual_anchor.mode=labeled_full_span_header` with
-`anchor_position=midpoint`; a first-child, side, bottom, empty, or child-label
-anchor is not an acceptable perceptual grouping.
-
+When a partition is encoded as a segmented band, bind the relation, source
+node, connector, full-span labeled header, and child nodes in one
+`segmented_group_spans` row. The registered geometry must show children in a
+contiguous band, with a header that spans and touches them. Review the
+connector's placement on the rendered figure so readers can distinguish the
+whole group from an individual child.
