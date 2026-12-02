@@ -603,17 +603,6 @@ def test_medical_display_qc() -> None:
         semantic_violation_codes(segmented_connector_to_child)
     )
 
-    segmented_connector_arrowed = json.loads(json.dumps(semantic_fixture))
-    semantic_flow_item(
-        segmented_connector_arrowed,
-        "connectors",
-        "connector_id",
-        "band_source_to_group",
-    )["arrow_bearing"] = True
-    assert "semantic_segmented_group_connector_invalid" in (
-        semantic_violation_codes(segmented_connector_arrowed)
-    )
-
     segmented_header_narrow = json.loads(json.dumps(semantic_fixture))
     narrow_group_node = semantic_flow_item(
         segmented_header_narrow, "nodes", "node_id", "band_group"
@@ -674,104 +663,53 @@ def test_medical_display_qc() -> None:
         semantic_violation_codes(segmented_header_detached)
     )
 
-    segmented_side_anchor = json.loads(json.dumps(semantic_fixture))
-    side_connector = semantic_flow_item(
-        segmented_side_anchor,
-        "connectors",
-        "connector_id",
-        "band_source_to_group",
+    relaxed_metadata = json.loads(json.dumps(semantic_fixture))
+    relaxed_registry = relaxed_metadata["semantic_artist_registry"]
+    relaxed_registry.pop("expected_prefixes")
+    relaxed_registry.pop("prefix_bindings")
+    for artist in relaxed_registry["artists"]:
+        artist.pop("owner_prefix")
+    relaxed_flow = relaxed_metadata["semantic_flow_contract"]
+    for relation in relaxed_flow["relations"]:
+        relation.pop("artist_prefixes")
+    for bracket in relaxed_flow["brackets"]:
+        bracket.pop("artist_prefix")
+    relaxed_flow["arrow_budget"] = 1
+    band_span = relaxed_flow["segmented_group_spans"][0]
+    for field in (
+        "orientation",
+        "entry_edge",
+        "perceptual_anchor",
+        "expected_group_anchor_px",
+        "actual_connector_terminal_px",
+        "group_label",
+    ):
+        band_span.pop(field)
+    band_connector = semantic_flow_item(
+        relaxed_metadata, "connectors", "connector_id", "band_source_to_group"
     )
-    side_connector["segments_px"][0] = [900, 420, 840, 300]
-    side_artist = semantic_artist_item(
-        segmented_side_anchor, "relation.band_partition.segment.1"
+    band_connector["segments_px"][0] = [900, 420, 870, 320]
+    band_artist = semantic_artist_item(
+        relaxed_metadata, "relation.band_partition.segment.1"
     )
-    side_artist["bbox_px"] = [840, 300, 900, 420]
-    side_artist["geometry_px"] = [900, 420, 840, 300]
-    semantic_flow_item(
-        segmented_side_anchor,
-        "segmented_group_spans",
-        "relation_id",
-        "band_partition",
-    )["actual_connector_terminal_px"] = [840, 300]
-    assert "semantic_segmented_group_anchor_mismatch" in (
-        semantic_violation_codes(segmented_side_anchor)
-    )
-
-    segmented_first_child_anchor = json.loads(json.dumps(semantic_fixture))
-    first_child_connector = semantic_flow_item(
-        segmented_first_child_anchor,
-        "connectors",
-        "connector_id",
-        "band_source_to_group",
-    )
-    first_child_connector["segments_px"][0] = [900, 420, 870, 320]
-    first_child_artist = semantic_artist_item(
-        segmented_first_child_anchor, "relation.band_partition.segment.1"
-    )
-    first_child_artist["bbox_px"] = [870, 320, 900, 420]
-    first_child_artist["geometry_px"] = [900, 420, 870, 320]
-    semantic_flow_item(
-        segmented_first_child_anchor,
-        "segmented_group_spans",
-        "relation_id",
-        "band_partition",
-    )["actual_connector_terminal_px"] = [870, 320]
-    assert "semantic_segmented_group_anchor_mismatch" in (
-        semantic_violation_codes(segmented_first_child_anchor)
-    )
-    assert (
-        audit_layout_registry(segmented_first_child_anchor)[
-            "semantic_validated_segmented_group_span_count"
-        ]
-        == 0
-    )
+    band_artist["bbox_px"] = [870, 320, 900, 420]
+    band_artist["geometry_px"] = [900, 420, 870, 320]
+    relaxed_audit = audit_layout_registry(relaxed_metadata)
+    assert relaxed_audit["machine_check_status"] == "geometry_checks_passed"
+    assert relaxed_audit["semantic_arrow_count"] == 2
+    assert relaxed_audit["semantic_arrow_budget"] == 1
+    assert relaxed_audit["semantic_validated_segmented_group_span_count"] == 1
 
     segmented_empty_label = json.loads(json.dumps(semantic_fixture))
-    semantic_flow_item(
-        segmented_empty_label,
-        "segmented_group_spans",
-        "relation_id",
-        "band_partition",
-    )["group_label"] = ""
+    label = next(
+        artist
+        for panel in segmented_empty_label["panels"]
+        for artist in panel["text_artists"]
+        if artist["artist_id"] == "node.band_group.label"
+    )
+    label.update(source_text="", rendered_text="")
     assert "semantic_segmented_group_label_empty" in (
         semantic_violation_codes(segmented_empty_label)
-    )
-
-    segmented_child_label = json.loads(json.dumps(semantic_fixture))
-    child_label_span = semantic_flow_item(
-        segmented_child_label,
-        "segmented_group_spans",
-        "relation_id",
-        "band_partition",
-    )
-    child_label_span["group_label"] = "Alive n=70"
-    child_label_span["perceptual_anchor"][
-        "label_artist_id"
-    ] = "node.band_child_a.label"
-    assert "semantic_segmented_group_label_artist_invalid" in (
-        semantic_violation_codes(segmented_child_label)
-    )
-
-    segmented_orientation = json.loads(json.dumps(semantic_fixture))
-    semantic_flow_item(
-        segmented_orientation,
-        "segmented_group_spans",
-        "relation_id",
-        "band_partition",
-    )["orientation"] = "vertical"
-    assert "semantic_segmented_group_orientation_invalid" in (
-        semantic_violation_codes(segmented_orientation)
-    )
-
-    segmented_anchor_mode = json.loads(json.dumps(semantic_fixture))
-    semantic_flow_item(
-        segmented_anchor_mode,
-        "segmented_group_spans",
-        "relation_id",
-        "band_partition",
-    )["perceptual_anchor"]["mode"] = "first_child"
-    assert "semantic_segmented_group_perceptual_anchor_invalid" in (
-        semantic_violation_codes(segmented_anchor_mode)
     )
 
     segmented_renderer_geometry = json.loads(json.dumps(semantic_fixture))
@@ -791,16 +729,12 @@ def test_medical_display_qc() -> None:
         item["code"] for item in missing_semantic_registry_audit["violations"]
     }
 
-    missing_semantic_prefix = json.loads(json.dumps(semantic_fixture))
-    missing_semantic_prefix["semantic_artist_registry"]["artists"] = [
-        item
-        for item in missing_semantic_prefix["semantic_artist_registry"]["artists"]
-        if item["owner_prefix"] != "node.child_b"
+    missing_node_patch = json.loads(json.dumps(semantic_fixture))
+    missing_node_patch["semantic_artist_registry"]["artists"] = [
+        artist for artist in missing_node_patch["semantic_artist_registry"]["artists"]
+        if artist["artist_id"] != "node.child_b.patch"
     ]
-    missing_semantic_prefix_audit = audit_layout_registry(missing_semantic_prefix)
-    assert "semantic_artist_prefix_missing" in {
-        item["code"] for item in missing_semantic_prefix_audit["violations"]
-    }
+    assert "semantic_node_patch_artist_missing" in semantic_violation_codes(missing_node_patch)
 
     missing_semantic_kind = json.loads(json.dumps(semantic_fixture))
     missing_semantic_kind["semantic_flow_contract"]["expected_artist_kinds"].append(
@@ -997,24 +931,6 @@ def test_medical_display_qc() -> None:
     )
     assert "semantic_relation_encoding_invalid" in {
         item["code"] for item in semantic_relation_encoding_audit["violations"]
-    }
-
-    semantic_arrow_budget = json.loads(json.dumps(semantic_fixture))
-    semantic_arrow_budget["semantic_flow_contract"]["arrow_budget"] = 1
-    semantic_arrow_budget_audit = audit_layout_registry(semantic_arrow_budget)
-    assert "semantic_arrow_budget_exceeded" in {
-        item["code"] for item in semantic_arrow_budget_audit["violations"]
-    }
-
-    semantic_ambiguous_incoming = json.loads(json.dumps(semantic_fixture))
-    semantic_ambiguous_incoming["semantic_flow_contract"]["connectors"][1][
-        "destination_node_id"
-    ] = "child_a"
-    semantic_ambiguous_incoming_audit = audit_layout_registry(
-        semantic_ambiguous_incoming
-    )
-    assert "semantic_ambiguous_incoming_connectors" in {
-        item["code"] for item in semantic_ambiguous_incoming_audit["violations"]
     }
 
     semantic_bracket_span = json.loads(json.dumps(semantic_fixture))

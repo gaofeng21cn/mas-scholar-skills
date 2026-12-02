@@ -169,12 +169,11 @@ manuscript text, table titles, figure legends, CSV headers, machine-readable
 endpoints, and supplement. Check every surface that exists; for a surface the
 study does not produce, record `not_applicable` and why rather than fabricating
 a placeholder. Machine identifiers are publication-facing semantics too.
-Words such as `gap`, `intensity`, `burden`, `adherence`, `workload`, or
-`quality ranking` require an explicit `term_justification_ref` linked to the
-accepted claim boundary; otherwise replace
-them with bounded wording such as `candidate audit signal`, `recorded-field
-signal`, or `absolute flagged-record count`. A clean manuscript does not waive
-terminology drift in CSV or machine-readable outputs.
+Review whether terms such as `gap`, `intensity`, and `burden` accurately
+describe the underlying measure. Use a `term_justification_ref` for terms that
+need an explicit definition linked to the accepted claim boundary. Treat
+word-list matches as editorial advisories across reader-facing and
+machine-readable surfaces.
 
 If center/site dependence or center sensitivity enters the abstract or
 conclusion, require `center_sensitivity_claim_binding_ref`: one explicit
@@ -262,12 +261,10 @@ declaration location where the authors will complete them. Keep responsibility,
 status, and formal-submission gating in the registry-derived To-Do or handoff,
 not in article-body prose.
 
-Run `lint_reader_facing_workflow_language()` across manuscript text, table
-titles and notes, figure legends, and supplement text before first-draft
-handoff and again before export. Authoring instructions, review-companion
-language, row-trace metadata, generation/authority labels, or human-gate
-bookkeeping on a reader-facing surface are repairable quality debt. Removing
-them does not itself establish scientific or publication quality.
+Use `lint_reader_facing_workflow_language()` as an optional editorial aid for
+manuscript text, table titles and notes, figure legends, and the supplement.
+Review matched phrases in context. The machine audit checks that author-input
+annotations match their registry and reports prose matches as advisories.
 
 ## Workflow
 

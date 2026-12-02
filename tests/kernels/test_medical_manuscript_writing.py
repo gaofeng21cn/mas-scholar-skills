@@ -564,7 +564,8 @@ def test_medical_manuscript_writing() -> None:
     lint = claim_strength_lint_lite(
         [{"claim_ref": "c1", "claim": "These data prove benefit.", "evidence_strength": "weak"}]
     )
-    assert lint[0]["action"] == "downgrade"
+    assert lint[0]["action"] == "check_evidence_strength"
+    assert lint[0]["severity"] == "advisory"
     machine_drift = lint_terminology_surface_ledger(
         [
             {
@@ -580,6 +581,11 @@ def test_medical_manuscript_writing() -> None:
         ("TERMINOLOGY_BOUNDARY_UNJUSTIFIED", "intensity"),
         ("TERMINOLOGY_BOUNDARY_UNJUSTIFIED", "burden"),
     }
+    assert all(
+        item["severity"] == "advisory"
+        for item in machine_drift
+        if item["code"] == "TERMINOLOGY_BOUNDARY_UNJUSTIFIED"
+    )
     complete_ledger = lint_terminology_surface_ledger(
         [
             {
@@ -643,7 +649,10 @@ def test_medical_manuscript_writing() -> None:
         "AUTHORING_INSTRUCTION_IN_READER_SURFACE",
         "INTERNAL_REVIEW_LANGUAGE_IN_READER_SURFACE",
     }
-    assert all(item["writes_authority"] is False for item in reader_findings)
+    assert all(
+        item["severity"] == "advisory" and item["writes_authority"] is False
+        for item in reader_findings
+    )
     defensive_findings = lint_reader_facing_workflow_language(
         [
             {
@@ -755,13 +764,16 @@ def test_medical_manuscript_writing() -> None:
         ],
     )
     assert author_stance_audit["machine_check_status"] == "candidate_complete"
-    defensive_author_stance_audit = validate_author_stance_integrity_candidate(
+    manuscript_with_advisory = (
+        "This manuscript is not ready because author information is unknown."
+    )
+    stance_with_advisory = validate_author_stance_integrity_candidate(
         author_input_registry,
         [
             {
                 "surface_kind": "manuscript_text",
                 "surface_ref": "manuscript.md",
-                "text": "This manuscript is not ready because author information is unknown.",
+                "text": f"{manuscript_with_advisory} Authors: {manuscript_annotation}",
             },
             {
                 "surface_kind": "title_page",
@@ -770,8 +782,29 @@ def test_medical_manuscript_writing() -> None:
             },
         ],
     )
-    assert defensive_author_stance_audit["machine_check_status"] == "route_back_required"
-    assert "DEFENSIVE_AUTHOR_INPUT_META_PROSE" in {
-        item["code"] for item in defensive_author_stance_audit["findings"]
+    assert stance_with_advisory["machine_check_status"] == "candidate_complete"
+    assert stance_with_advisory["findings"] == []
+    assert {
+        (item["code"], item["severity"])
+        for item in stance_with_advisory["reader_facing_workflow_language_findings"]
+    } == {("DEFENSIVE_AUTHOR_INPUT_META_PROSE", "advisory")}
+    missing_annotation_audit = validate_author_stance_integrity_candidate(
+        author_input_registry,
+        [
+            {
+                "surface_kind": "manuscript_text",
+                "surface_ref": "manuscript.md",
+                "text": manuscript_with_advisory,
+            },
+            {
+                "surface_kind": "title_page",
+                "surface_ref": "title_page.md",
+                "text": f"Corresponding author: {title_annotation}",
+            },
+        ],
+    )
+    assert missing_annotation_audit["machine_check_status"] == "route_back_required"
+    assert "AUTHOR_INPUT_ANNOTATION_CARDINALITY_INVALID" in {
+        item["code"] for item in missing_annotation_audit["findings"]
     }
     print(json.dumps({"ok": True, "checks": 47}, indent=2, sort_keys=True))
