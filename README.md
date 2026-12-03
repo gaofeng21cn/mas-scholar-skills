@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="assets/branding/mas-scholar-skills-logo.png" alt="MAS Scholar Skills logo" width="132" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/mas-scholar-skills-logo-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/branding/mas-scholar-skills-logo.png" />
+    <img src="assets/branding/mas-scholar-skills-logo.png" alt="MAS Scholar Skills logo" width="132" />
+  </picture>
 </p>
 
 <p align="center">
