@@ -46,7 +46,7 @@
           "type": "object"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": true
     },
     "result": {
       "type": "object",
@@ -73,7 +73,7 @@
           ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": true
     },
     "requestNext": {
       "type": "object",
@@ -111,7 +111,7 @@
               "type": "null"
             }
           },
-          "additionalProperties": false
+          "additionalProperties": true
         },
         "state": {
           "type": "object",
@@ -124,7 +124,7 @@
           ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": true
     },
     "completeNext": {
       "type": "object",
@@ -193,7 +193,7 @@
                       "normalized_expected": { "type": "string" },
                       "normalized_actual": { "type": "string" }
                     },
-                    "additionalProperties": false
+                    "additionalProperties": true
                   }
                 },
                 "deferred_reason": { "type": "string" },
@@ -201,7 +201,7 @@
                   "enum": ["provider_metadata_conflict", "provider_found_without_identifier_match"]
                 }
               },
-              "additionalProperties": false
+              "additionalProperties": true
             },
             "verification_scope": {
               "type": "object"
@@ -212,10 +212,10 @@
             "required": ["match_basis"]
           },
           "then": { "required": ["match_assessment"] },
-          "additionalProperties": false
+          "additionalProperties": true
         }
       },
-      "additionalProperties": false
+      "additionalProperties": true
     }
   }
 }

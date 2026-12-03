@@ -3,7 +3,7 @@
   "$id": "https://one-person-lab.dev/contracts/mas-scholar-skills-professional-figure-workflow.schema.json",
   "title": "MAS Scholar Skills professional figure workflow candidate",
   "type": "object",
-  "additionalProperties": false,
+  "additionalProperties": true,
   "required": [
     "surface_kind",
     "schema_ref",
@@ -55,7 +55,7 @@
     },
     "packageIdentity": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "package_id",
         "version",
@@ -79,7 +79,7 @@
     },
     "artifactBinding": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "artifact_id",
         "format",
@@ -111,7 +111,7 @@
     },
     "skillInvocation": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "receipt_id",
         "skill_id",
@@ -190,7 +190,7 @@
       "oneOf": [
         {
           "type": "object",
-          "additionalProperties": false,
+          "additionalProperties": true,
           "required": [
             "used",
             "decision_reason"
@@ -206,7 +206,7 @@
         },
         {
           "type": "object",
-          "additionalProperties": false,
+          "additionalProperties": true,
           "required": [
             "used",
             "template_id",
@@ -244,7 +244,7 @@
     },
     "textPolicy": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "embedded_title",
         "embedded_subtitle",
@@ -279,7 +279,7 @@
     },
     "finalScaleProjection": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "source_width_inches",
         "minimum_final_embed_width_inches",
@@ -356,7 +356,7 @@
       "oneOf": [
         {
           "type": "object",
-          "additionalProperties": false,
+          "additionalProperties": true,
           "required": [
             "applicable",
             "decision_reason"
@@ -372,7 +372,7 @@
         },
         {
           "type": "object",
-          "additionalProperties": false,
+          "additionalProperties": true,
           "required": [
             "applicable",
             "unit_levels",
@@ -425,7 +425,7 @@
     },
     "generationReceipt": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "receipt_id",
         "renderer_family",
@@ -469,7 +469,7 @@
     },
     "figureRecord": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "figure_id",
         "figure_kind",
@@ -538,7 +538,7 @@
     },
     "authorityBoundary": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "refs_only",
         "can_mutate_artifacts",

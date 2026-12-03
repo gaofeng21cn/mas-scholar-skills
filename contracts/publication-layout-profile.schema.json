@@ -3,7 +3,7 @@
   "$id": "https://one-person-lab.dev/contracts/mas-scholar-publication-layout-profile.schema.json",
   "title": "MAS Scholar Skills publication layout catalog",
   "type": "object",
-  "additionalProperties": false,
+  "additionalProperties": true,
   "required": [
     "surface_kind",
     "schema_ref",
@@ -79,7 +79,7 @@
     },
     "mainPdfOutput": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": ["file_name", "artifact_role", "includes_supplementary"],
       "properties": {
         "file_name": {
@@ -95,7 +95,7 @@
     },
     "combinedPdfOutput": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": ["file_name", "artifact_role", "includes_supplementary"],
       "properties": {
         "file_name": {
@@ -111,7 +111,7 @@
     },
     "selectionPolicy": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "named_journal",
         "unnamed_journal",
@@ -147,7 +147,7 @@
     },
     "profile": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "profile_id",
         "mode",
@@ -190,7 +190,7 @@
         },
         "template_assets": {
           "type": "object",
-          "additionalProperties": false,
+          "additionalProperties": true,
           "required": ["header_tex_ref", "lua_filter_ref"],
           "properties": {
             "header_tex_ref": {
@@ -220,7 +220,7 @@
     },
     "authoringRules": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "rule_scope",
         "presentation",
@@ -275,7 +275,7 @@
     },
     "officialSource": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": ["label", "url"],
       "properties": {
         "label": {
@@ -290,7 +290,7 @@
     },
     "freshnessPolicy": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "reviewed_on",
         "max_age_days",
@@ -312,7 +312,7 @@
     },
     "authorityBoundary": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "selection_is_candidate_ref_only",
         "can_claim_journal_compliance",

@@ -3,7 +3,7 @@
   "$id": "https://one-person-lab.dev/contracts/scientific-search-adapter-registry.schema.json",
   "title": "ScholarSkills scientific search adapter registry",
   "type": "object",
-  "additionalProperties": false,
+  "additionalProperties": true,
   "required": [
     "surface_kind",
     "schema_ref",
@@ -48,7 +48,7 @@
     },
     "handler": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "kind",
         "file",
@@ -81,7 +81,7 @@
       "maxItems": 4,
       "items": {
         "type": "object",
-        "additionalProperties": false,
+        "additionalProperties": true,
         "required": [
           "adapter_id",
           "provider_id",

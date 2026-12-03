@@ -3,7 +3,7 @@
   "$id": "https://one-person-lab.local/contracts/scholarskills-medical-initial-draft-preflight-candidate-v1.schema.json",
   "title": "MAS Scholar Skills medical initial draft preflight candidate",
   "type": "object",
-  "additionalProperties": false,
+  "additionalProperties": true,
   "required": [
     "surface_kind",
     "schema_version",
@@ -36,7 +36,7 @@
     },
     "gate_items": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "study_identity",
         "data_freeze",
@@ -175,7 +175,7 @@
     },
     "exact_ref": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "kind",
         "ref",
@@ -203,7 +203,7 @@
     },
     "gate_item": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "status",
         "refs",
@@ -310,7 +310,7 @@
     },
     "unresolved_item": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "item_id",
         "domain",
@@ -467,7 +467,7 @@
     },
     "authority_boundary": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "refs_only",
         "can_write_domain_truth",

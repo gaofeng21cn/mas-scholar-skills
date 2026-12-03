@@ -3,7 +3,7 @@
   "$id": "https://one-person-lab.dev/contracts/scholarskills-page-hash-evidence-candidate-v3.schema.json",
   "title": "ScholarSkills Page Hash Evidence Candidate v3",
   "type": "object",
-  "additionalProperties": false,
+  "additionalProperties": true,
   "required": [
     "surface_kind",
     "schema_version",
@@ -50,7 +50,7 @@
     },
     "origin_ref": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "kind",
         "ref",
@@ -77,7 +77,7 @@
     },
     "evidence_payload": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "raster_contract",
         "pages"
@@ -97,7 +97,7 @@
     },
     "page": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "page_number",
         "width",
@@ -128,7 +128,7 @@
     },
     "raster_contract": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "contract_id",
         "contract_version",

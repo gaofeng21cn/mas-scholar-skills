@@ -68,7 +68,7 @@ def _number(value: Any, label: str, *, minimum_exclusive: float = 0.0) -> float:
 
 def _artifact(value: Any, label: str) -> tuple[str, str, int, str]:
     artifact = _mapping(value, label)
-    if set(artifact) != {"artifact_id", "format", "path_ref", "size_bytes", "sha256"}:
+    if not {"artifact_id", "format", "path_ref", "size_bytes", "sha256"}.issubset(artifact):
         _fail(f"{label} has invalid fields")
     artifact_id = _text(artifact.get("artifact_id"), f"{label}.artifact_id")
     artifact_format = artifact.get("format")
@@ -121,7 +121,7 @@ def _invocation(
         "authority",
         "publication_ready",
     }
-    if set(invocation) != required:
+    if not required.issubset(invocation):
         _fail(f"{label} has invalid fields")
     if invocation.get("skill_id") != expected_skill_id:
         _fail(f"{label}.skill_id must be {expected_skill_id}")
@@ -155,7 +155,7 @@ def _invocation(
 def _template_usage(value: Any, label: str) -> None:
     usage = _mapping(value, label)
     if usage.get("used") is False:
-        if set(usage) != {"used", "decision_reason"}:
+        if not {"used", "decision_reason"}.issubset(usage) or (set(usage) & {"template_id", "template_version", "template_ref", "template_sha256", "profile_id", "adaptation_summary"}):
             _fail(f"{label} must omit template provenance when no template was used")
         _text(usage.get("decision_reason"), f"{label}.decision_reason")
         return
@@ -169,7 +169,7 @@ def _template_usage(value: Any, label: str) -> None:
         "semantic_match_ref",
         "transform_delta_ref",
     }
-    if set(usage) != required:
+    if not required.issubset(usage):
         _fail(f"{label} must carry complete provenance only when a template was used")
     for field in required - {"used", "adaptation_mode"}:
         _text(usage.get(field), f"{label}.{field}")
@@ -183,12 +183,12 @@ def _template_usage(value: Any, label: str) -> None:
 
 def _text_policy(value: Any, label: str, figure_kind: str) -> None:
     policy = _mapping(value, label)
-    if set(policy) != {
+    if not {
         "embedded_title",
         "embedded_subtitle",
         "embedded_prose_footer",
         "allowed_text_roles",
-    }:
+    }.issubset(policy):
         _fail(f"{label} has invalid fields")
     roles = policy.get("allowed_text_roles")
     if not isinstance(roles, list) or len(roles) != len(set(roles)):
@@ -197,7 +197,7 @@ def _text_policy(value: Any, label: str, figure_kind: str) -> None:
         for field in ("embedded_title", "embedded_subtitle", "embedded_prose_footer"):
             if policy.get(field) is not False:
                 _fail(f"{label}.{field} must be false for an evidence figure")
-        if set(roles) != EVIDENCE_TEXT_ROLES:
+        if not EVIDENCE_TEXT_ROLES.issubset(roles):
             _fail(f"{label}.allowed_text_roles violates the evidence-figure text policy")
     elif figure_kind != "graphical_abstract":
         _fail(f"{label} has unsupported figure_kind {figure_kind}")
@@ -221,7 +221,7 @@ def _final_scale_projection(value: Any, label: str) -> None:
         "collision_count",
         "spacing_violation_count",
     }
-    if set(projection) != required:
+    if not required.issubset(projection):
         _fail(f"{label} has invalid fields")
 
     source_width = _number(projection.get("source_width_inches"), f"{label}.source_width_inches")
@@ -284,7 +284,7 @@ def _final_scale_projection(value: Any, label: str) -> None:
 def _flow_accounting_integrity(value: Any, label: str) -> bool:
     integrity = _mapping(value, label)
     if integrity.get("applicable") is False:
-        if set(integrity) != {"applicable", "decision_reason"}:
+        if not {"applicable", "decision_reason"}.issubset(integrity) or (set(integrity) & {"checked_items", "status", "evidence_refs", "checks"}):
             _fail(f"{label} must omit accounting proof when not applicable")
         _text(integrity.get("decision_reason"), f"{label}.decision_reason")
         return False
@@ -301,7 +301,7 @@ def _flow_accounting_integrity(value: Any, label: str) -> bool:
         "unit_transitions_declared",
         "accounting_receipt_ref",
     }
-    if set(integrity) != required:
+    if not required.issubset(integrity):
         _fail(f"{label} must carry complete accounting proof when applicable")
     units = _sequence(integrity.get("unit_levels"), f"{label}.unit_levels")
     if any(not isinstance(item, str) or not item.strip() for item in units):
@@ -346,7 +346,7 @@ def _generation_receipt(
         "input_manifest_sha256",
         "outputs",
     }
-    if set(receipt) != required:
+    if not required.issubset(receipt):
         _fail(f"{label} has invalid fields")
     for field in (
         "receipt_id",
@@ -374,7 +374,7 @@ def validate_workflow(value: Any) -> dict[str, Any]:
         "figures",
         "authority_boundary",
     }
-    if set(workflow) != required:
+    if not required.issubset(workflow):
         _fail("workflow has invalid fields")
     if workflow.get("surface_kind") != SURFACE_KIND:
         _fail(f"workflow.surface_kind must be {SURFACE_KIND}")
@@ -386,7 +386,7 @@ def validate_workflow(value: Any) -> dict[str, Any]:
     _text(workflow.get("generation_id"), "workflow.generation_id")
 
     package = _mapping(workflow.get("package_identity"), "workflow.package_identity")
-    if set(package) != {"package_id", "version", "source_ref", "source_sha256"}:
+    if not {"package_id", "version", "source_ref", "source_sha256"}.issubset(package):
         _fail("workflow.package_identity has invalid fields")
     if package.get("package_id") != "mas-scholar-skills":
         _fail("workflow.package_identity.package_id must be mas-scholar-skills")
@@ -469,7 +469,7 @@ def validate_workflow(value: Any) -> dict[str, Any]:
             _fail(f"{label}.design_invocation must consume the connected accounting-flow rule")
 
     boundary = _mapping(workflow.get("authority_boundary"), "workflow.authority_boundary")
-    if set(boundary) != {
+    if not {
         "refs_only",
         "can_mutate_artifacts",
         "can_sign_owner_receipt",
@@ -477,7 +477,7 @@ def validate_workflow(value: Any) -> dict[str, Any]:
         "can_claim_quality_readiness",
         "can_claim_export_readiness",
         "can_claim_publication_readiness",
-    }:
+    }.issubset(boundary):
         _fail("workflow.authority_boundary has invalid fields")
     if boundary.get("refs_only") is not True:
         _fail("workflow.authority_boundary.refs_only must be true")

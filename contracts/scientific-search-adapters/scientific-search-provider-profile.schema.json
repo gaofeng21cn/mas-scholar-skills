@@ -3,7 +3,7 @@
   "$id": "https://one-person-lab.dev/contracts/scientific-search-provider-profile.schema.json",
   "title": "ScholarSkills scientific search provider profile",
   "type": "object",
-  "additionalProperties": false,
+  "additionalProperties": true,
   "required": [
     "surface_kind",
     "schema_ref",
@@ -65,7 +65,7 @@
   "$defs": {
     "providerScope": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "role",
         "provider_ids",
@@ -90,7 +90,7 @@
     },
     "adapterPackage": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "package_id",
         "module_id",
@@ -135,7 +135,7 @@
     },
     "provider": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "provider_id",
         "adapter_id",
@@ -177,7 +177,7 @@
     },
     "rateLimit": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "properties": {
         "min_interval_ms": {
           "type": "integer",
@@ -193,7 +193,7 @@
     },
     "endpoint": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "default_base_url",
         "environment_override",

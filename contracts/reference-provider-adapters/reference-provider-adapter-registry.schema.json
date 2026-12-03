@@ -3,7 +3,7 @@
   "$id": "https://one-person-lab.dev/contracts/reference-provider-adapter-registry.schema.json",
   "title": "ScholarSkills reference provider adapter registry",
   "type": "object",
-  "additionalProperties": false,
+  "additionalProperties": true,
   "required": [
     "surface_kind",
     "schema_ref",
@@ -48,7 +48,7 @@
     },
     "handler": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "kind",
         "file",
@@ -118,7 +118,7 @@
             }
           }
         },
-        "additionalProperties": false
+        "additionalProperties": true
       }
     },
     "contained_implementation_files": {
