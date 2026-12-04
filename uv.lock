@@ -329,7 +329,7 @@ wheels = [
 
 [[package]]
 name = "mas-scholar-skills"
-version = "0.2.36"
+version = "0.2.37"
 source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },

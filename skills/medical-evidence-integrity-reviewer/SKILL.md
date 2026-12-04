@@ -73,9 +73,9 @@ consumption ABI as exactly one of `authority_gate`, `human_gate`,
 
 Source-of-truth refs:
 
-- `contracts/evidence-gap-decision-policy.json`
-- `contracts/evidence-gap-consumption-abi.json`
-- `contracts/schemas/evidence-gap-decision.schema.json`
+- the consuming domain agent's evidence-gap contract
+- the consuming domain agent's evidence-gap contract
+- the consuming domain agent's evidence-gap contract
 
 For `authority_gate` or `human_gate`, build `hard_gate_candidate_ref` with the
 repair owner and legal entry point. For nonblocking classes, build

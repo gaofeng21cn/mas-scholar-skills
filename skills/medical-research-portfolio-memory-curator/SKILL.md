@@ -31,7 +31,7 @@ the MAS memory owner decides.
 
 Typical source refs:
 
-- `agent/knowledge/publication_route_memory.md`
+- the consuming domain agent's publication route memory (`publication_route_memory.md`)
 - `docs/policies/study-workflow/publication_route_memory_policy.md`
 
 Build `publication_strategy_memory_inventory_ref`, `memory_body_review_ref`,
