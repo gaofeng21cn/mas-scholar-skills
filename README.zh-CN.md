@@ -64,6 +64,19 @@ Skill 与按任务按需选择的 router 或具名专科 Skill。专科 Skill �
 `ehr_registry_signal_validity_ref`，其唯一专业 producer/owner route 是
 `medical-statistical-review`。其他专科 Skill 可以消费该 ref，但不另建并行有效性判断。
 
+## Codex 与宿主投影边界（`opl.package.v2`）
+
+仓库根目录 [`opl-package.json`](opl-package.json)（`schema_version: "opl.package.v2"`，`identity.id: "mas-scholar-skills"`）是唯一的规范包清单，`skills/` 是全部导出 Skill 的唯一正文来源（无 `plugins/` 镜像目录，亦无已退役的 `.codex-plugin/plugin.json` 或 `.agents/plugins/marketplace.json`）。宿主（如 OPL Studio / Codex）通过 `opl pack` 生命周期按 `provides.skills` 与 `host_hints.codex` 自动派生投影；做宿主投影验证时请使用隔离的测试状态目录，勿直接改动本机日常配置。
+
+直接读取本仓源码的 Agent 应从 `skills/mas-scholar-skills/SKILL.md` 进入并路由至对应 `skills/<skill-id>/SKILL.md`；消费端依赖配置读取 `contracts/opl_capability_package_manifest.json`，暴露策略与无裁决权红线读取 `contracts/scholar-skills-capability-modules.json`。
+
+| 验证与状态面 | 正向回读能证明的事实 | 不能证明的事实 |
+| --- | --- | --- |
+| 宿主 Codex Skill 投影 | 所选 Skill 已在该宿主目录物化并可被发现 | OPL Package 版本/摘要完整性、MAS/MAG 依赖闭环或领域就绪态 |
+| `opl pack inspect ... --json` | 已安装 `opl.package.v2` 身份、来源版本与制品摘要校验 | 消费方能力可调用性或具体课题/标书结论 |
+| MAS / MAG 依赖与能力回读 | 消费方所需依赖边与专科能力集合对该智能体可调用 | 论文发表、投稿合规、中标可行性或负责人验收 |
+| MAS / MAG 或课题负责人回执 | 仅限该回执精确绑定的领域状态与产物字节 | 回执未声明的其他包、载体或生产环境状态 |
+
 ## 与 MAS 一起使用
 
 MAS 必需依赖本 Package，包内具名专科 Skill 仍按任务选择。安装 MAS 时必须确保
