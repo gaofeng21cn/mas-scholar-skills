@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/mas-scholar-skills-logo-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="assets/branding/mas-scholar-skills-logo.png" />
-    <img src="assets/branding/mas-scholar-skills-logo.png" alt="MAS Scholar Skills 标志" width="132" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/mas-scholar-skills-logo-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/branding/mas-scholar-skills-logo.webp" />
+    <img src="assets/branding/mas-scholar-skills-logo.webp" alt="MAS Scholar Skills 标志" width="132" decoding="async" />
   </picture>
 </p>
 
@@ -24,9 +24,9 @@ Machine boundary: Human-readable public entry. Package identity, exports, module
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/mas-scholar-skills-overview-v2-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="assets/branding/mas-scholar-skills-overview-v2.png" />
-    <img src="assets/branding/mas-scholar-skills-overview-v2.png" alt="MAS Scholar Skills 覆盖医学研究全程的专业能力" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/mas-scholar-skills-overview-v2-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/branding/mas-scholar-skills-overview-v2.webp" />
+    <img src="assets/branding/mas-scholar-skills-overview-v2.webp" alt="MAS Scholar Skills 覆盖医学研究全程的专业能力" width="100%" decoding="async" loading="lazy" />
   </picture>
 </p>
 
