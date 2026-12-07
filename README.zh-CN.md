@@ -23,7 +23,11 @@ Machine boundary: Human-readable public entry. Package identity, exports, module
 -->
 
 <p align="center">
-  <img src="assets/branding/mas-scholar-skills-overview-v2.png" alt="MAS Scholar Skills 覆盖医学研究全程的专业能力" width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/mas-scholar-skills-overview-v2-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/branding/mas-scholar-skills-overview-v2.png" />
+    <img src="assets/branding/mas-scholar-skills-overview-v2.png" alt="MAS Scholar Skills 覆盖医学研究全程的专业能力" width="100%" />
+  </picture>
 </p>
 
 MAS Scholar Skills 为 MAS 提供可复用、面向具体任务的医学论文专业能力。MAG
