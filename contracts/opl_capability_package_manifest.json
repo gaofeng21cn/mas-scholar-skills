@@ -1,7 +1,7 @@
 {
   "surface_kind": "opl_capability_package_manifest.v2",
   "package_id": "mas-scholar-skills",
-  "display_name": "MAS Scholar Skills",
+  "display_name": "Med Scholar Skills",
   "publisher": "one-person-lab",
   "version": "0.2.33",
   "source": "first_party_repo_local",

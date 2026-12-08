@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/branding/mas-scholar-skills-logo-dark.webp" />
     <source media="(prefers-color-scheme: light)" srcset="assets/branding/mas-scholar-skills-logo.webp" />
-    <img src="assets/branding/mas-scholar-skills-logo.webp" alt="MAS Scholar Skills 标志" width="132" decoding="async" />
+    <img src="assets/branding/mas-scholar-skills-logo.webp" alt="Med Scholar Skills 标志" width="132" decoding="async" />
   </picture>
 </p>
 
@@ -10,9 +10,9 @@
   <a href="./README.md">English</a> | <a href="./README.zh-CN.md"><strong>中文</strong></a>
 </p>
 
-<h1 align="center">MAS Scholar Skills</h1>
+<h1 align="center">Med Scholar Skills</h1>
 
-<p align="center"><strong>面向 MAS 的医学科研专业能力包</strong></p>
+<p align="center"><strong>面向 MAS 与 MAG 的医学科研与基金专业能力包</strong></p>
 <p align="center">图表 · 表格 · 统计 · 文献 · 写作 · 审阅 · 投稿 · 数据治理</p>
 
 <!--
@@ -26,11 +26,11 @@ Machine boundary: Human-readable public entry. Package identity, exports, module
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/branding/mas-scholar-skills-overview-v2-dark.webp" />
     <source media="(prefers-color-scheme: light)" srcset="assets/branding/mas-scholar-skills-overview-v2.webp" />
-    <img src="assets/branding/mas-scholar-skills-overview-v2.webp" alt="MAS Scholar Skills 覆盖医学研究全程的专业能力" width="100%" decoding="async" loading="lazy" />
+    <img src="assets/branding/mas-scholar-skills-overview-v2.webp" alt="Med Scholar Skills 覆盖医学研究全程的专业能力" width="100%" decoding="async" loading="lazy" />
   </picture>
 </p>
 
-MAS Scholar Skills 为 MAS 提供可复用、面向具体任务的医学论文专业能力。MAG
+Med Scholar Skills 为 MAS 提供可复用、面向具体任务的医学论文专业能力。MAG
 消费其中一组更窄但必需的基金能力。两种场景都由
 Codex 选择合适的专科 Skill，依据明确证据形成可检查的候选材料，再把结果路由回
 consuming domain owner。

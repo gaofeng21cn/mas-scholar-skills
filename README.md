@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/branding/mas-scholar-skills-logo-dark.webp" />
     <source media="(prefers-color-scheme: light)" srcset="assets/branding/mas-scholar-skills-logo.webp" />
-    <img src="assets/branding/mas-scholar-skills-logo.webp" alt="MAS Scholar Skills logo" width="132" decoding="async" />
+    <img src="assets/branding/mas-scholar-skills-logo.webp" alt="Med Scholar Skills logo" width="132" decoding="async" />
   </picture>
 </p>
 
@@ -10,9 +10,9 @@
   <a href="./README.md"><strong>English</strong></a> | <a href="./README.zh-CN.md">中文</a>
 </p>
 
-<h1 align="center">MAS Scholar Skills</h1>
+<h1 align="center">Med Scholar Skills</h1>
 
-<p align="center"><strong>Professional medical-research skills for MAS</strong></p>
+<p align="center"><strong>Professional medical-research and grant skills for MAS and MAG</strong></p>
 <p align="center">Figures · Tables · Statistics · Literature · Writing · Review · Submission · Data Governance</p>
 
 <!--
@@ -26,11 +26,11 @@ Machine boundary: Human-readable public entry. Package identity, exports, module
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/branding/mas-scholar-skills-overview-v2-dark.webp" />
     <source media="(prefers-color-scheme: light)" srcset="assets/branding/mas-scholar-skills-overview-v2.webp" />
-    <img src="assets/branding/mas-scholar-skills-overview-v2.webp" alt="MAS Scholar Skills support across the medical-research journey" width="100%" decoding="async" loading="lazy" />
+    <img src="assets/branding/mas-scholar-skills-overview-v2.webp" alt="Med Scholar Skills support across the medical-research journey" width="100%" decoding="async" loading="lazy" />
   </picture>
 </p>
 
-MAS Scholar Skills gives MAS reusable, task-focused expertise for producing and
+Med Scholar Skills gives MAS reusable, task-focused expertise for producing and
 reviewing medical-paper work. MAG consumes a narrower required capability set
 for grant work. In both cases, the package helps
 Codex choose an appropriate specialist, work from explicit evidence, prepare

@@ -5,8 +5,8 @@
     "version": "0.2.40",
     "intent": "extension",
     "name": {
-      "zh-CN": "MAS Scholar Skills",
-      "en-US": "MAS Scholar Skills"
+      "zh-CN": "Med Scholar Skills",
+      "en-US": "Med Scholar Skills"
     },
     "summary": {
       "zh-CN": "为 MAS 和 MAG 提供医学研究、论文和基金申请所需的专业技能。",
@@ -15,7 +15,7 @@
     "publisher": "one-person-lab",
     "license": "Apache-2.0",
     "icon": "assets/branding/mas-scholar-skills-logo.png",
-    "repository": "https://github.com/gaofeng21cn/mas-scholar-skills",
+    "repository": "https://github.com/gaofeng21cn/med-scholar-skills",
     "default_prompts": [
       "Route this medical research task to the matching Scholar Skill.",
       "Prepare refs-only candidate material for the consuming domain owner.",

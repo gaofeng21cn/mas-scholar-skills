@@ -23,7 +23,7 @@ test('v2 package exports its complete active Skill and module catalog', () => {
   assert.equal(manifest.identity.intent, 'extension');
   assert.equal(manifest.identity.publisher, 'one-person-lab');
   assert.equal(manifest.identity.license, 'Apache-2.0');
-  assert.equal(manifest.identity.repository, 'https://github.com/gaofeng21cn/mas-scholar-skills');
+  assert.equal(manifest.identity.repository, 'https://github.com/gaofeng21cn/med-scholar-skills');
   assert.deepEqual(actualSkillIds, expectedSkillIds);
   assert.equal(skills.length, 36);
   assert.deepEqual(skills.filter((skill) => skill.exposure === 'default').map((skill) => skill.id), [
