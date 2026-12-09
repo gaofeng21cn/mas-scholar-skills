@@ -2,7 +2,7 @@
   "schema_version": "opl.package.v2",
   "identity": {
     "id": "mas-scholar-skills",
-    "version": "0.2.42",
+    "version": "0.2.43",
     "intent": "extension",
     "name": {
       "zh-CN": "Med Scholar Skills",
