@@ -376,7 +376,7 @@
     "provider_completion_is_pack_quality_ready": false
   },
   "provenance": {
-    "source_ref": "git:https://github.com/gaofeng21cn/mas-scholar-skills.git#packs/medical-display-core",
+    "source_ref": "git:https://github.com/gaofeng21cn/med-scholar-skills.git#packs/medical-display-core",
     "license_ref": "Internal Use Only",
     "release_ref": "main",
     "descriptor_created_by": "mas-scholar-skills:medical-display-core"
